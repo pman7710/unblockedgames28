@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Game Website</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #1a1a1a;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      padding: 20px;
+      background: #333;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2rem;
+    }
+
+    .game-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      padding: 20px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    .game-card {
+      background: #2a2a2a;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+      transition: transform 0.2s;
+    }
+
+    .game-card:hover {
+      transform: scale(1.05);
+    }
+
+    .game-card a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 1.2rem;
+    }
+
+    canvas {
+      background: black;
+      display: block;
+      margin: 20px auto;
+    }
+
+    .back-link {
+      display: block;
+      margin: 20px;
+      color: #fff;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎮 My Game Website</h1>
+    <p>Choose a game below to play!</p>
+  </header>
+
+  <main>
+    <div class="game-list">
+      <div class="game-card"><a href="#snake" onclick="showGame('snake')">🐍 Snake</a></div>
+      <div class="game-card"><a href="#pong" onclick="showGame('pong')">🏓 Pong</a></div>
+      <div class="game-card"><a href="#tetris" onclick="showGame('tetris')">🧱 Tetris</a></div>
+      <div class="game-card"><a href="#breakout" onclick="showGame('breakout')">🔨 Breakout</a></div>
+      <div class="game-card"><a href="#flappy" onclick="showGame('flappy')">🐦 Flappy Bird</a></div>
+    </div>
+
+    <!-- Game Containers -->
+    <div id="game-container"></div>
+  </main>
+
+  <script>
+    function showGame(game) {
+      const container = document.getElementById("game-container");
+      container.innerHTML = "";
+
+      if (game === "snake") {
+        container.innerHTML = `<h2>Snake</h2><a class='back-link' href='#' onclick=location.reload()>⬅ Back</a><canvas id='snakeCanvas' width='400' height='400'></canvas>`;
+        startSnake();
+      }
+      else if (game === "pong") {
+        container.innerHTML = `<h2>Pong</h2><a class='back-link' href='#' onclick=location.reload()>⬅ Back</a><canvas id='pongCanvas' width='500' height='300'></canvas>`;
+        startPong();
+      }
+      else if (game === "tetris") {
+        container.innerHTML = `<h2>Tetris</h2><a class='back-link' href='#' onclick=location.reload()>⬅ Back</a><canvas id='tetrisCanvas' width='240' height='400'></canvas>`;
+        startTetris();
+      }
+      else if (game === "breakout") {
+        container.innerHTML = `<h2>Breakout</h2><a class='back-link' href='#' onclick=location.reload()>⬅ Back</a><canvas id='breakoutCanvas' width='480' height='320'></canvas>`;
+        startBreakout();
+      }
+      else if (game === "flappy") {
+        container.innerHTML = `<h2>Flappy Bird</h2><a class='back-link' href='#' onclick=location.reload()>⬅ Back</a><canvas id='flappyCanvas' width='320' height='480'></canvas>`;
+        startFlappy();
+      }
+    }
+
+    // Snake Game (same as before)
+    function startSnake() {
+      const canvas = document.getElementById("snakeCanvas");
+      const ctx = canvas.getContext("2d");
+      let box = 20;
+      let snake = [{ x: 9 * box, y: 10 * box }];
+      let direction;
+      let food = { x: Math.floor(Math.random()*19)*box, y: Math.floor(Math.random()*19)*box };
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "ArrowLeft" && direction !== "RIGHT") direction = "LEFT";
+        if (e.key === "ArrowUp" && direction !== "DOWN") direction = "UP";
+        if (e.key === "ArrowRight" && direction !== "LEFT") direction = "RIGHT";
+        if (e.key === "ArrowDown" && direction !== "UP") direction = "DOWN";
+      });
+
+      function draw() {
+        ctx.clearRect(0,0,400,400);
+        snake.forEach(s => {
+          ctx.fillStyle = "lime";
+          ctx.fillRect(s.x, s.y, box, box);
+        });
+
+        ctx.fillStyle = "red";
+        ctx.fillRect(food.x, food.y, box, box);
+
+        let head = { x: snake[0].x, y: snake[0].y };
+        if (direction === "LEFT") head.x -= box;
+        if (direction === "UP") head.y -= box;
+        if (direction === "RIGHT") head.x += box;
+        if (direction === "DOWN") head.y += box;
+
+        if (head.x === food.x && head.y === food.y) {
+          food = { x: Math.floor(Math.random()*19)*box, y: Math.floor(Math.random()*19)*box };
+        } else {
+          snake.pop();
+        }
+
+        snake.unshift(head);
+
+        if (head.x < 0 || head.y < 0 || head.x >= 400 || head.y >= 400 ||
+            snake.slice(1).some(s => s.x === head.x && s.y === head.y)) {
+          clearInterval(game);
+          alert("Game Over!");
+        }
+      }
+
+      let game = setInterval(draw, 100);
+    }
+
+    // Pong Game (same as before)
+    function startPong() {
+      const canvas = document.getElementById("pongCanvas");
+      const ctx = canvas.getContext("2d");
+
+      let paddleHeight = 80, paddleWidth = 10;
+      let leftPaddleY = (canvas.height - paddleHeight) / 2;
+      let rightPaddleY = (canvas.height - paddleHeight) / 2;
+      let ballX = canvas.width / 2, ballY = canvas.height / 2;
+      let ballRadius = 8;
+      let dx = 3, dy = 2;
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "w") leftPaddleY -= 20;
+        if (e.key === "s") leftPaddleY += 20;
+        if (e.key === "ArrowUp") rightPaddleY -= 20;
+        if (e.key === "ArrowDown") rightPaddleY += 20;
+      });
+
+      function draw() {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+
+        ctx.fillStyle = "white";
+        ctx.fillRect(0,leftPaddleY,paddleWidth,paddleHeight);
+        ctx.fillRect(canvas.width-paddleWidth,rightPaddleY,paddleWidth,paddleHeight);
+
+        ctx.beginPath();
+        ctx.arc(ballX,ballY,ballRadius,0,Math.PI*2);
+        ctx.fill();
+
+        ballX += dx;
+        ballY += dy;
+
+        if (ballY+dy > canvas.height-ballRadius || ballY+dy < ballRadius) dy = -dy;
+
+        if (ballX-ballRadius < paddleWidth && ballY > leftPaddleY && ballY < leftPaddleY+paddleHeight) dx = -dx;
+        if (ballX+ballRadius > canvas.width-paddleWidth && ballY > rightPaddleY && ballY < rightPaddleY+paddleHeight) dx = -dx;
+
+        if (ballX < 0 || ballX > canvas.width) {
+          ballX = canvas.width/2;
+          ballY = canvas.height/2;
+          dx = -dx;
+        }
+      }
+
+      setInterval(draw, 20);
+    }
+
+    // Full Tetris Game
+    function startTetris() {
+      const canvas = document.getElementById("tetrisCanvas");
+      const ctx = canvas.getContext("2d");
+      const ROW = 20, COL = 10, SQ = 20;
+      const VACANT = "black";
+
+      function drawSquare(x,y,color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x*SQ,y*SQ,SQ,SQ);
+        ctx.strokeStyle = "#333";
+        ctx.strokeRect(x*SQ,y*SQ,SQ,SQ);
+      }
+
+      let board = Array.from({length: ROW}, () => Array(COL).fill(VACANT));
+
+      function drawBoard() {
+        for (let r=0; r<ROW; r++) {
+          for (let c=0; c<COL; c++) {
+            drawSquare(c,r,board[r][c]);
+          }
+        }
+      }
+
+      drawBoard();
+
+      const PIECES = [
+        [Z,"red"],[S,"green"],[T,"yellow"],[O,"blue"],[L,"purple"],[I,"cyan"],[J,"orange"]
+      ];
+
+      function randomPiece() {
+        let r = Math.floor(Math.random()*PIECES.length);
+        return new Piece(PIECES[r][0], PIECES[r][1]);
+      }
+
+      function Piece(tetromino,color) {
+        this.tetromino = tetromino;
+        this.color = color;
+        this.tetrominoN = 0;
+        this.activeTetromino = this.tetromino[this.tetrominoN];
+        this.x = 3;
+        this.y = -2;
+      }
+
+      Piece.prototype.fill = function(color) {
+        for (let r=0; r<this.activeTetromino.length; r++) {
+          for (let c=0; c<this.activeTetromino.length; c++) {
+            if (this.activeTetromino[r][c]) {
+              drawSquare(this.x+c,this.y+r,color);
+            }
+          }
+        }
+      }
+
+      Piece.prototype.draw = function() { this.fill(this.color); }
+      Piece.prototype.unDraw = function() { this.fill(VACANT); }
+
+      Piece.prototype.moveDown = function() {
+        if (!this.collision(0,1,this.activeTetromino)) {
+          this.unDraw();
+          this.y++;
+          this.draw();
+        } else {
+          this.lock();
+          p = randomPiece();
+        }
+      }
+
+      Piece.prototype.moveRight = function() {
+        if (!this.collision(1,0,this.activeTetromino)) {
+          this.unDraw();
+          this.x++;
+          this.draw();
+        }
+      }
+
+      Piece.prototype.moveLeft = function() {
+        if (!this.collision(-1,0,this.activeTetromino)) {
+          this.unDraw();
+          this.x--;
+          this.draw();
+        }
+      }
+
+      Piece.prototype.rotate = function() {
+        let nextPattern = this.tetromino[(this.tetrominoN+1)%this.tetromino.length];
+        if (!this.collision(0,0,nextPattern)) {
+          this.unDraw();
+          this.tetrominoN = (this.tetrominoN+1)%this.tetromino.length;
+          this.activeTetromino = this.tetromino[this.tetrominoN];
+          this.draw();
+        }
+      }
+
+      Piece.prototype.collision = function(x,y,piece) {
+        for (let r=0; r<piece.length; r++) {
+          for (let c=0; c<piece.length; c++) {
+            if (!piece[r][c]) continue;
+            let newX = this.x+c+x;
+            let newY = this.y+r+y;
+            if (newX < 0 || newX >= COL || newY >= ROW) return true;
+            if (newY < 0) continue;
+            if (board[newY][newX] != VACANT) return true;
+          }
+        }
+        return false;
+      }
+
+      Piece.prototype.lock = function() {
+        for (let r=0; r<this.activeTetromino.length; r++) {
+          for (let c=0; c<this.activeTetromino.length; c++) {
+            if (!this.activeTetromino[r][c]) continue;
+            if (this.y+r < 0) {
+              alert("Game Over");
+              gameOver = true;
+              break;
+            }
+            board[this.y+r][this.x+c] = this.color;
+          }
+        }
+        for (let r=0; r<ROW; r++) {
+          if (board[r].every(cell => cell != VACANT)) {
+            board.splice(r,1);
+            board.unshift(Array(COL).fill(VACANT));
+          }
+        }
+        drawBoard();
+      }
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "ArrowLeft") p.moveLeft();
+        if (e.key === "ArrowRight") p.moveRight();
+        if (e.key === "ArrowUp") p.rotate();
+        if (e.key === "ArrowDown") p.moveDown();
+      });
+
+      let p = randomPiece();
+      let gameOver = false;
+
+      function drop() {
+        if (!gameOver) {
+          p.moveDown();
+          setTimeout(drop,500);
+        }
+      }
+
+      drop();
+    }
+
+    // Tetromino Shapes
+    const I = [
+      [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
+      [[0,0,1,0],[0,0,1,0],[0,0,1,0],[0,0,1,0]]
+    ];
+    const J = [
+      [[1,0,0],[1,1,1],[0,0,0]],
+      [[0,1,1],[0,1,0],[0,1,0]],
+      [[0,0,0],[1,1,1],[0,0,1]],
+      [[0,1,0],[0,1,0],[1,1,0]]
+    ];
+    const L = [
+      [[0,0,1],[1,1,1],[0,0,0]],
+      [[0,1,0],[0,1,0],[0,1,1]],
+      [[0,0,0],[1,1,1],[1,0,0]],
+      [[1,1,0],[0,1,0],[0,1,0]]
+    ];
+    const O = [
+      [[1,1],[1,1]]
+    ];
+    const S = [
+      [[0,1,1],[1,1,0],[0,0,0]],
+      [[0,1,0],[0,1,1],[0,0,1]]
+    ];
+    const T = [
+      [[0,1,0],[1,1,1],[0,0,0]],
+      [[0,1,0],[0,1,1],[0,1,0]],
+      [[0,0,0],[1,1,1],[0,1,0]],
+      [[0,1,0],[1,1,0],[0,1,0]]
+    ];
+    const Z = [
+      [[1,1,0],[0,1,1],[0,0,0]],
+      [[0,0,1],[0,1,1],[0,1,0]]
+    ];
+
+    // Breakout Game
+    function startBreakout() {
+      const canvas = document.getElementById("breakoutCanvas");
+      const ctx = canvas.getContext("2d");
+
+      let ballRadius =
